@@ -5,7 +5,9 @@ import os
 import json
 import random
 import secrets
+import sys
 from datetime import datetime, timedelta
+from types import SimpleNamespace
 from dotenv import load_dotenv
 import pytz
 import requests as req
@@ -2044,6 +2046,37 @@ async def uptime_ping():
 @uptime_ping.before_loop
 async def before_uptime():
     await bot.wait_until_ready()
+
+
+# ---------------------------------------------------------------------------
+# Optional extensions
+# ---------------------------------------------------------------------------
+# VRED_EXTENSIONS=name1,name2 loads add-ons from ./ext, which is not part of this repo:
+# features only one instance needs stay out of the bot everyone runs. An add-on is a
+# discord.py extension (async setup(bot)) and reads Vred's helpers from bot.vred.
+
+EXT_DIR    = Path(__file__).resolve().parent / "ext"
+EXTENSIONS = [e.strip() for e in os.getenv("VRED_EXTENSIONS", "").split(",") if e.strip()]
+
+
+async def load_extensions():
+    if not EXTENSIONS:
+        return
+    sys.path.insert(0, str(EXT_DIR))
+    bot.vred = SimpleNamespace(
+        owner_id=OWNER_ID, data_dir=DATA_DIR, tz=CET, color=VRED_COLOR, footer=FOOTER, help=HELP,
+        get_client=get_client, owner_only=owner_only, ai=ai, logic=logic,
+        save_json=save_json, load_json=load_json,
+    )
+    for name in EXTENSIONS:
+        try:
+            await bot.load_extension(name)
+            print(f"Loaded extension {name}")
+        except Exception as e:
+            print(f"Extension {name} failed to load: {e!r}")
+
+
+bot.setup_hook = load_extensions
 
 
 # ---------------------------------------------------------------------------

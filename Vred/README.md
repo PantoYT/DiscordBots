@@ -115,6 +115,7 @@ On a headless server, run `calendar_auth.py` on a machine with a browser and cop
 `google_calendar_token.json` into the data directory.
 
 ## Notes
+- Add-ons: `VRED_EXTENSIONS=name1,name2` loads discord.py extensions from `ext/` (not part of this repo), for features only one instance needs; each gets Vred's helpers as `bot.vred`
 - `python logic.py` runs the selftest for the pure logic (substitutions, averages, busy days, exam context, missed lessons, quiz parsing, grade edges, timetable diff, exam changes, calendar events, study plan)
 - Grade averages use the same convention as VulcanScope: `+` = +0.5, `-` = −0.25, weighted by column weight
 - Requires Python 3.12 (vulcan API dependency does not support 3.14+)
